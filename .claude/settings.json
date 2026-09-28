@@ -3,7 +3,10 @@
     "deny": [
       "Edit(./src/pybtc/**)",
       "Read(./.env)",
-      "Read(./.env.*)"
+      "Read(./.env.*)",
+      "Edit(./src/pybtc/vendor/**)",
+      "Edit(./specs/**)",
+      "Bash(git commit:*)"
     ]
   },
   "hooks": {
