@@ -63,6 +63,8 @@ Rules:
 - `src/pybtc/` — production code, one module per book module (`ecc.py`, `helper.py`, `tx.py`, …)
 - `src/pybtc/vendor/` — vendored third-party code, outside the learning perimeter (see above)
 - `tests/` — tests
+- `tests/test_chNN_<module>.py` — one test file per chapter and module
+  (e.g. `test_ch01_ecc.py`). Vendored-code tests stay separate (`test_vendor_*.py`).
 - `specs/ch-NN.md` — chapter specs
 - `notes/ch-NN.md` — open questions and things I didn't understand
 - `notebooks/` — **mine, outside your perimeter** (see below)
