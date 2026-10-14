@@ -8,7 +8,8 @@
 ## Chapters
 | Ch | Topic | Spec | Tests | Impl | Review | PR | Song cross-check |
 |----|-------|------|-------|------|--------|----|------------------|
-| 01 | Finite fields | … | | | | | |
+| 01 | Finite fields | done | done | done | done | done | 6/6 green |
+| 02 | Elliptic curves | | | | | | |
 
 ## Phase switch (after chapter 4 is done)
 - [ ] Remove `deny Edit(./src/pybtc/**)`; add `deny Edit(./tests/**)`
@@ -32,3 +33,5 @@
 |10/10/2026|1|coding|0.5|
 |11/10/2026|1|coding|0.5|
 |12/10/2026|1|coding|0.5|
+|14/10/2026|1|code review|1|
+|14/10/2026 |1|cross-check|0.5|
