@@ -22,8 +22,9 @@ class FieldElement:
             return NotImplemented
         return self.num == other.num and self.prime == other.prime
 
-    def _validate_binary_operand(self, other):
+    def _is_compatible(self, other):
         """Check whether `other` can be combined with `self` in a binary operation.
+
         Return True if `other` is a FieldElement of the same field, False if it is
         not a FieldElement (the caller then returns NotImplemented). Raise TypeError
         if `other` is a FieldElement of a different field.
@@ -39,21 +40,21 @@ class FieldElement:
 
     def __add__(self, other):
         """Field addition: (a + b) mod p."""
-        if not self._validate_binary_operand(other):
+        if not self._is_compatible(other):
             return NotImplemented
         num = (self.num + other.num) % self.prime
         return type(self)(num, self.prime)
 
     def __sub__(self, other):
         """Field subtraction: (a - b) mod p."""
-        if not self._validate_binary_operand(other):
+        if not self._is_compatible(other):
             return NotImplemented
         num = (self.num - other.num) % self.prime
         return type(self)(num, self.prime)
 
     def __mul__(self, other):
         """Field multiplication: (a * b) mod p."""
-        if not self._validate_binary_operand(other):
+        if not self._is_compatible(other):
             return NotImplemented
         num = (self.num * other.num) % self.prime
         return type(self)(num, self.prime)
@@ -64,24 +65,23 @@ class FieldElement:
         The exponent is reduced mod (p - 1) by Fermat's little theorem. Zero is handled
         separately: 0**n is 0 for n > 0, 1 for n = 0, ZeroDivisionError for n < 0.
         """
-        if type(exponent) is not int:
-            raise TypeError(f"exponent must be an int, not {type(exponent).__name__}")
+        if not isinstance(exponent, int):
+            return NotImplemented
         if self.num == 0:
             if exponent < 0:
                 raise ZeroDivisionError(
                     f"0 cannot be raised to a negative power in F_{self.prime}"
                 )
-            elif exponent == 0:
+            if exponent == 0:
                 return type(self)(1, self.prime)
-            else:
-                return type(self)(0, self.prime)
+            return type(self)(0, self.prime)
         reduced_exponent = exponent % (self.prime - 1)
         num = pow(self.num, reduced_exponent, self.prime)
         return type(self)(num, self.prime)
 
     def __truediv__(self, other):
         """Field division: a * b^(p-2). Raise ZeroDivisionError if b is zero."""
-        if not self._validate_binary_operand(other):
+        if not self._is_compatible(other):
             return NotImplemented
         if other.num == 0:
             raise ZeroDivisionError(f"division by zero in F_{self.prime}")
