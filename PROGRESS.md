@@ -37,7 +37,16 @@
 |14/10/2026 |1|cross-check|0.5|
 |20/10/2026|2|reading and specs|5|
 |20/10/2026|2|review specs|2|
-|20/10/2026|2|test|1|
-|20/10/2026|2|coding|1.5|
-|20/10/2026|2|method|0.5|
-|20/10/2026|2|code review|0.5|
+|21/10/2026|2|test|1|
+|21/10/2026|2|coding|1.5|
+|21/10/2026|2|method|0.5|
+|21/10/2026|2|code review|0.5|
+
+## Chapter 3
+- Timebox: reading 3 h, spec 2 h, spec review 1 h.
+- If the chapter exceeds 10 h: revise the P1 target (not the roles).
+
+## Chapter 4
+- Experiment: I write the tests for one spec section myself (1 h timebox)
+  before Claude does; log it as `test`, compare time and coverage.
+- Use the result to decide the acceptance-test format for chapters 5-13.
