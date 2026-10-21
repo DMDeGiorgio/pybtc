@@ -36,3 +36,8 @@
 |14/10/2026|1|code review|1|
 |14/10/2026 |1|cross-check|0.5|
 |20/10/2026|2|reading and specs|5|
+|20/10/2026|2|review specs|2|
+|20/10/2026|2|test|1|
+|20/10/2026|2|coding|1.5|
+|20/10/2026|2|method|0.5|
+|20/10/2026|2|code review|0.5|

@@ -117,7 +117,7 @@ class Point:
         self.b = b
 
     def __eq__(self, other):
-        """Equal if same coordinates and same curve; False if other is not a Point."""
+        """Equal if same coordinates and same curve; X == v is False for non-Points."""
         if not isinstance(other, Point):
             return NotImplemented
         return (
@@ -155,7 +155,7 @@ class Point:
             x = s**2 - self.x - other.x
             y = s * (self.x - x) - self.y
         else:  # self == other
-            s = Fraction(3 * self.x**2 + self.a, 2 * self.y)
+            s = Fraction(3 * self.x**2 + a, 2 * self.y)
             x = s**2 - 2 * self.x
             y = s * (self.x - x) - self.y
         return type(self)(x, y, a, b)
