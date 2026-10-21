@@ -9,6 +9,7 @@ import operator
 from functools import reduce
 
 import pytest
+
 from pybtc.ecc import FieldElement
 
 
