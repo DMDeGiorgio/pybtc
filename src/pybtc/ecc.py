@@ -1,4 +1,11 @@
-"""Finite field arithmetic (Programming Bitcoin, chapter 1)."""
+"""Elliptic-curve cryptography primitives (Programming Bitcoin, chapters 1-2).
+
+Classes: FieldElement (chapter 1), Point (chapter 2).
+
+Educational code: not constant-time, not hardened. Never use it with real keys.
+"""
+
+from fractions import Fraction
 
 
 class FieldElement:
@@ -87,3 +94,68 @@ class FieldElement:
             raise ZeroDivisionError(f"division by zero in F_{self.prime}")
         # Fermat: b^(p-1) = 1 for b != 0, so b^(p-2) is the inverse of b
         return self * other ** (self.prime - 2)
+
+
+class Point:
+    """A point on the elliptic curve y**2 == x**3 + a*x + b.
+
+    The point at infinity has x and y both None.
+    """
+
+    def __init__(self, x, y, a, b):
+        """Create the point (x, y) on y**2 == x**3 + a*x + b.
+
+        x = y = None is the point at infinity. Raise ValueError if (x, y) is not on the curve.
+        """
+        if not (x is None and y is None) and y**2 != x**3 + a * x + b:
+            raise ValueError(
+                f"({x}, {y}) is not on the curve y**2 = x**3 + {a}*x + {b}"
+            )
+        self.x = x
+        self.y = y
+        self.a = a
+        self.b = b
+
+    def __eq__(self, other):
+        """Equal if same coordinates and same curve; False if other is not a Point."""
+        if not isinstance(other, Point):
+            return NotImplemented
+        return (
+            self.x == other.x
+            and self.y == other.y
+            and self.a == other.a
+            and self.b == other.b
+        )
+
+    def __add__(self, other):
+        """Point addition on the curve; always returns a new object of type(self).
+
+        Raise TypeError if other is not a Point or is on a different curve.
+        """
+        if not isinstance(other, Point):
+            return NotImplemented
+        if self.a != other.a or self.b != other.b:
+            raise TypeError(
+                "points are not on the same curve: "
+                f"(a={self.a}, b={self.b}) and (a={other.a}, b={other.b})"
+            )
+        a = self.a
+        b = self.b
+        if self.x is None:
+            x = other.x
+            y = other.y
+        elif other.x is None:
+            x = self.x
+            y = self.y
+        elif self.x == other.x and self.y == -other.y:
+            x = None
+            y = None
+        elif self.x != other.x:
+            s = Fraction(other.y - self.y, other.x - self.x)
+            x = s**2 - self.x - other.x
+            y = s * (self.x - x) - self.y
+        else:  # self == other
+            s = Fraction(3 * self.x**2 + self.a, 2 * self.y)
+            x = s**2 - 2 * self.x
+            y = s * (self.x - x) - self.y
+        return type(self)(x, y, a, b)
