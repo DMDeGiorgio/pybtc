@@ -9,7 +9,7 @@
 | Ch | Topic | Spec | Tests | Impl | Review | PR | Song cross-check |
 |----|-------|------|-------|------|--------|----|------------------|
 | 01 | Finite fields | done | done | done | done | done | 6/6 green |
-| 02 | Elliptic curves | | | | | | |
+| 02 | Elliptic curves | done | done | done | done | done | 16/16 green |
 
 ## Phase switch (after chapter 4 is done)
 - [ ] Remove `deny Edit(./src/pybtc/**)`; add `deny Edit(./tests/**)`
@@ -45,8 +45,9 @@
 |22/10/2026|3|reading block B|0.99|
 |22/10/2026|3|reading block C|0.15|
 |22/10/2026|3|reading block D|2.59|
-|22/10/2026|3|specs | 3.89 |
-|24/10/2026|3|specs | 2 |
+|22/10/2026|3|specs | 5.89 |
+|24/10/2026|3|specs review | 1 |
+|24/10/2026|3|test | 0.3 |
 
 ## Chapter 3
 - Timebox: reading 3 h, spec 2 h, spec review 1 h.
