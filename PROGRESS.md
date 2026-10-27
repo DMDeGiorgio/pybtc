@@ -45,9 +45,11 @@
 |22/10/2026|3|reading block B|0.99|
 |22/10/2026|3|reading block C|0.15|
 |22/10/2026|3|reading block D|2.59|
-|22/10/2026|3|specs | 5.89 |
-|24/10/2026|3|specs review | 1 |
-|24/10/2026|3|tests | 0.3 |
+|22/10/2026|3|specs | 1 |
+|23/10/2026|3|specs | 3.45 |
+|24/10/2026|3|specs | 1.44 |
+|27/10/2026|3|specs review | 1 |
+|27/10/2026|3|tests | 0.3 |
 
 ## Chapter 3
 - Timebox: reading 3 h, spec 2 h, spec review 1 h.
