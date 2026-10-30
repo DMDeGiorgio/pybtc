@@ -639,6 +639,11 @@ def test_verify_exercise_6(z, r, s):
     assert point.verify(z, ecc.Signature(r, s)) is True
 
 
+def test_verify_total_at_infinity_is_false():
+    # u = N - 1, v = 1: total = (N - 1) * G + G = I.
+    assert ecc.G.verify(ecc.N - 1, ecc.Signature(1, 1)) is False
+
+
 # --- PrivateKey, Signature, sign, deterministic_k ---------------------------------------
 
 E_VALUES = [(1, "1"), (12345, "12345"), (N_LITERAL - 1, "N-1")]
