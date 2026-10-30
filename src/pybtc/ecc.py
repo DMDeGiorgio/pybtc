@@ -5,7 +5,18 @@ Classes: FieldElement (chapter 1), Point (chapter 2).
 Educational code: not constant-time, not hardened. Never use it with real keys.
 """
 
-from fractions import Fraction
+import hashlib
+import hmac
+
+# secp256k1 field prime.
+P = 2**256 - 2**32 - 977
+
+# Curve coefficients: y**2 == x**3 + A*x + B.
+A = 0
+B = 7
+
+# Order of the generator G (a prime).
+N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 
 
 class FieldElement:
@@ -64,6 +75,14 @@ class FieldElement:
         if not self._is_compatible(other):
             return NotImplemented
         num = (self.num * other.num) % self.prime
+        return type(self)(num, self.prime)
+
+    def __rmul__(self, coefficient):
+        """Return coefficient * self as a new element of the same field;
+        non-int coefficients raise TypeError."""
+        if not isinstance(coefficient, int):
+            return NotImplemented
+        num = (coefficient * self.num) % self.prime
         return type(self)(num, self.prime)
 
     def __pow__(self, exponent):
@@ -147,15 +166,120 @@ class Point:
         elif other.x is None:
             x = self.x
             y = self.y
-        elif self.x == other.x and self.y == -other.y:
+        elif self.x == other.x and self.y + other.y == 0 * self.x:
             x = None
             y = None
         elif self.x != other.x:
-            s = Fraction(other.y - self.y, other.x - self.x)
+            s = (other.y - self.y) / (other.x - self.x)
             x = s**2 - self.x - other.x
             y = s * (self.x - x) - self.y
         else:  # self == other
-            s = Fraction(3 * self.x**2 + a, 2 * self.y)
+            s = (3 * self.x**2 + a) / (2 * self.y)
             x = s**2 - 2 * self.x
             y = s * (self.x - x) - self.y
         return type(self)(x, y, a, b)
+
+    def __rmul__(self, coefficient):
+        result = type(self)(None, None, self.a, self.b)
+        current = self
+
+        while coefficient != 0:
+            if coefficient & 1 != 0:
+                result = result + current
+            current = current + current
+            coefficient = coefficient >> 1
+
+        return result
+
+
+class S256Field(FieldElement):
+    """Element of the secp256k1 base field F_P; the prime is always P."""
+
+    def __init__(self, num, prime=None):
+        """Create an element of F_P; the prime argument is ignored."""
+        super().__init__(num, prime=P)
+
+
+class S256Point(Point):
+    """Point on the secp256k1 curve y**2 == x**3 + 7 over F_P."""
+
+    def __init__(self, x, y, a=None, b=None):
+        """Create a secp256k1 point; int coordinates are wrapped in S256Field,
+        a and b are ignored."""
+        if isinstance(x, int):
+            x = S256Field(x)
+            y = S256Field(y)
+        super().__init__(x, y, a=S256Field(A), b=S256Field(B))
+
+    def __rmul__(self, coefficient):
+        """Return coefficient * self, with the coefficient reduced mod N first."""
+        return super().__rmul__(coefficient % N)
+
+    def verify(self, z, sig):
+        """Return True if sig is a valid ECDSA signature of z for this public key."""
+        s_inv = pow(sig.s, N - 2, N)
+        u = z * s_inv % N
+        v = sig.r * s_inv % N
+        total = u * G + v * self
+        return total.x.num == sig.r
+
+
+# Generator point of secp256k1.
+G = S256Point(
+    0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
+    0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8,
+)
+
+
+class Signature:
+    """ECDSA signature: the pair (r, s)."""
+
+    def __init__(self, r, s):
+        """Store the signature values r and s."""
+        self.r = r
+        self.s = s
+
+
+class PrivateKey:
+    """secp256k1 private key: the secret e and its public point e * G."""
+
+    def __init__(self, secret):
+        """Store the secret and compute the public point secret * G."""
+        self.secret = secret
+        self.point = secret * G
+
+    def hex(self):
+        """Return the secret as 64 lowercase hex digits, zero-padded."""
+        return f"{self.secret:064x}"
+
+    def sign(self, z):
+        """Return the low-S ECDSA Signature of z, using a deterministic nonce."""
+        k = self.deterministic_k(z)
+        r = (k * G).x.num
+        k_inv = pow(k, N - 2, N)
+        s = (z + r * self.secret) * k_inv % N
+        if s > N // 2:
+            s = N - s
+        return Signature(r, s)
+
+    def deterministic_k(self, z):
+        """Return the nonce k in [1, N - 1] for z, derived with HMAC-SHA256
+        as in RFC 6979 §3.2."""
+        K = b"\x00" * 32
+        V = b"\x01" * 32
+        if z > N:
+            z -= N
+        secret_bytes = self.secret.to_bytes(32, byteorder="big")
+        z_bytes = z.to_bytes(32, byteorder="big")
+        K = hmac.new(K, V + b"\x00" + secret_bytes + z_bytes, hashlib.sha256).digest()
+        V = hmac.new(K, V, hashlib.sha256).digest()
+        K = hmac.new(K, V + b"\x01" + secret_bytes + z_bytes, hashlib.sha256).digest()
+        V = hmac.new(K, V, hashlib.sha256).digest()
+        while True:
+            V = hmac.new(K, V, hashlib.sha256).digest()
+            candidate = int.from_bytes(V, "big")
+            if 1 <= candidate < N:
+                return candidate
+            else:
+                K = hmac.new(K, V + b"\x00", hashlib.sha256).digest()
+                V = hmac.new(K, V, hashlib.sha256).digest()
