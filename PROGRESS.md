@@ -52,6 +52,8 @@
 |27/10/2026|3|tests|0.3|
 |28/10/2026|3|coding|1.5|
 |30/10/2026|3|coding|1.91|
+|30/10/2026|3|code review|0.16|
+|31/10/2026|3|code review|0.30|
 
 ## Chapter 3
 - Timebox: reading 3 h, spec 2 h, spec review 1 h.
