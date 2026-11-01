@@ -71,8 +71,8 @@ def build(c):
 
     P + Q is the only element computed by the code under test.
     """
-    P = Point(c.x1, c.y1, c.a, c.b)
-    Q = Point(c.x2, c.y2, c.a, c.b)
+    P = Point(Fraction(c.x1), Fraction(c.y1), c.a, c.b)
+    Q = Point(Fraction(c.x2), Fraction(c.y2), c.a, c.b)
     I = Point(None, None, c.a, c.b)
     S = [I, P, neg(P, c.a, c.b), Q, neg(Q, c.a, c.b), P + Q]
     return P, Q, I, list(zip(LABELS, S))
@@ -152,24 +152,24 @@ def test_domain_excludes_curve_5_7():
 
 @parametrize_combos
 def test_init_generated_points(c):
-    P = Point(c.x1, c.y1, c.a, c.b)
-    Q = Point(c.x2, c.y2, c.a, c.b)
+    P = Point(Fraction(c.x1), Fraction(c.y1), c.a, c.b)
+    Q = Point(Fraction(c.x2), Fraction(c.y2), c.a, c.b)
     assert state(P) == (c.x1, c.y1, c.a, c.b), where(c, ("P", P))
     assert state(Q) == (c.x2, c.y2, c.a, c.b), where(c, ("Q", Q))
 
 
 @parametrize_combos
 def test_init_negated_points(c):
-    P = Point(c.x1, c.y1, c.a, c.b)
-    Q = Point(c.x2, c.y2, c.a, c.b)
+    P = Point(Fraction(c.x1), Fraction(c.y1), c.a, c.b)
+    Q = Point(Fraction(c.x2), Fraction(c.y2), c.a, c.b)
     Point(P.x, -P.y, c.a, c.b)
     Point(Q.x, -Q.y, c.a, c.b)
 
 
 @parametrize_combos
 def test_init_off_curve_raises(c):
-    P = Point(c.x1, c.y1, c.a, c.b)
-    Q = Point(c.x2, c.y2, c.a, c.b)
+    P = Point(Fraction(c.x1), Fraction(c.y1), c.a, c.b)
+    Q = Point(Fraction(c.x2), Fraction(c.y2), c.a, c.b)
     for label, X in (("P", P), ("Q", Q)):
         assert_raises(
             ValueError,
