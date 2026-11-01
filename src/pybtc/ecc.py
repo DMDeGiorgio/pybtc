@@ -1,6 +1,7 @@
-"""Elliptic-curve cryptography primitives (Programming Bitcoin, chapters 1-2).
+"""Elliptic-curve cryptography primitives (Programming Bitcoin, chapters 1-3).
 
-Classes: FieldElement (chapter 1), Point (chapter 2).
+Classes: FieldElement (chapter 1), Point (chapter 2), Elliptic Curve
+Cryptography (chapter 3).
 
 Educational code: not constant-time, not hardened. Never use it with real keys.
 """
@@ -180,6 +181,8 @@ class Point:
         return type(self)(x, y, a, b)
 
     def __rmul__(self, coefficient):
+        """Return coefficient * self as a new point on the same curve;
+        coefficient must be an int >= 0 (negative values never terminate)."""
         result = type(self)(None, None, self.a, self.b)
         current = self
 
@@ -204,8 +207,8 @@ class S256Point(Point):
     """Point on the secp256k1 curve y**2 == x**3 + 7 over F_P."""
 
     def __init__(self, x, y, a=None, b=None):
-        """Create a secp256k1 point; int coordinates are wrapped in S256Field,
-        a and b are ignored."""
+        """Create a secp256k1 point; if x is an int, x and y are wrapped in
+        S256Field in S256Field, a and b are ignored."""
         if isinstance(x, int):
             x = S256Field(x)
             y = S256Field(y)
@@ -221,6 +224,8 @@ class S256Point(Point):
         u = z * s_inv % N
         v = sig.r * s_inv % N
         total = u * G + v * self
+        if total.x is None:
+            return False
         return total.x.num == sig.r
 
 
@@ -264,7 +269,7 @@ class PrivateKey:
 
     def deterministic_k(self, z):
         """Return the nonce k in [1, N - 1] for z, derived with HMAC-SHA256
-        as in RFC 6979 §3.2."""
+        following RFC 6979 §3.2 (conformance not claimed)."""
         K = b"\x00" * 32
         V = b"\x01" * 32
         if z > N:
