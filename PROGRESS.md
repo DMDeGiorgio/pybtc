@@ -18,7 +18,7 @@
 - [ ] Make repo public, then enable protection on `main`
 - [ ] Remove `deny Bash(git commit:*)` (git-guard still blocks main)
 
-## Time log (reading, specs, review specs, test, code, method)
+## Time log (reading, specs, review specs, test, code, method, checklist)
 | Date | Ch | Phase | Hours |
 |------|----|-------|-------|
 |29/09/2026|1|reading|2|

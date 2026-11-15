@@ -105,6 +105,13 @@ deliverable, not part of the library.
 - I write the spec and the acceptance tests; you implement; I review.
 - Never modify, delete, skip, or weaken my tests. If you think a test is wrong, stop and explain why.
 
+## Spec workflow (from chapter 4)
+1. I read the chapter (timebox 3 h) and write reading notes in `notes/ch-NN.md`.
+2. I write a 5-8 line checklist of what the spec must cover in `notes/ch-NN.md` BEFORE seeing any draft.
+3. You draft `specs/ch-NN.md` from the chapter and the reading notes: functions, signatures, edge cases, test vectors from the book.
+4. I review the draft against my checklist; you apply the requested changes. Target: specs + review ≤ 2 h.
+5. Coding, tests and PR follow the existing workflow.
+
 ## Definition of done (per chapter)
 Spec written, all tests green, my review passed, PR merged, open questions logged in `notes/ch-NN.md`.
 
