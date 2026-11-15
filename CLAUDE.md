@@ -68,7 +68,6 @@ Rules:
 - `specs/ch-NN.md` — chapter specs
 - `notes/ch-NN.md` — open questions and things I didn't understand
 - `notebooks/` — **mine, outside your perimeter** (see below)
-- `PROGRESS.md` — current chapter and status
 - Run tests: **`uv run pytest -q`**. Always through `uv run` — never bare `pytest`,
   never `python -m pytest`, never activate the venv by hand. `uv run` syncs the
   environment before executing, so a stale or wrong interpreter is not a possible
@@ -141,3 +140,9 @@ The `deny` rule on `src/pybtc/**` in `.claude/settings.json` enforces the chapte
 1–4 role. It is lifted when chapter 4 is done, not before. Until then, if a task
 seems to require you to write production code, that is a signal the task is
 misframed — stop and say so.
+Checklist for the switch. I do it, after the chapter 4 PR is merged:
+- [ ] Remove `deny Edit(./src/pybtc/**)`; add `deny Edit(./tests/**)`
+- [ ] Keep permanent denies: `src/pybtc/vendor/**`, `specs/**`
+- [ ] Update git-guard: allow Claude commits on `ch-NN/*` branches
+- [ ] Make repo public, then enable protection on `main`
+- [ ] Remove `deny Bash(git commit:*)` (git-guard still blocks main)
