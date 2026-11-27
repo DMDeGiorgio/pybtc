@@ -49,6 +49,9 @@ tell me; do not add an implementation.
 - `tests/` — tests
 - `tests/test_chNN_<module>.py` — one test file per chapter and module
   (e.g. `test_ch01_ecc.py`).
+- `tests/chNN_support.py` — shared test code for a chapter (domains, test-local
+  oracles). No `test_` prefix, so pytest does not collect it. No library code
+  in it, and no expected values that are not in the spec.
 - `specs/ch-NN.md` — chapter specs
 - `notes/ch-NN.md` — reading notes, spec checklist, open questions
 - `notebooks/` — **mine, outside your perimeter** (see below)
