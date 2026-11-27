@@ -50,7 +50,7 @@ tell me; do not add an implementation.
 - `tests/test_chNN_<module>.py` — one test file per chapter and module
   (e.g. `test_ch01_ecc.py`).
 - `specs/ch-NN.md` — chapter specs
-- `notes/ch-NN.md` — open questions and things I didn't understand
+- `notes/ch-NN.md` — reading notes, spec checklist, open questions
 - `notebooks/` — **mine, outside your perimeter** (see below)
 - Run tests: **`uv run pytest -q`**. Always through `uv run` — never bare `pytest`,
   never `python -m pytest`, never activate the venv by hand. `uv run` syncs the
@@ -127,7 +127,7 @@ misframed — stop and say so.
 
 Checklist for the switch. I do it, after the chapter 4 PR is merged:
 - [ ] Remove `deny Edit(./src/pybtc/**)`; add `deny Edit(./tests/**)`
-- [ ] Keep permanent denies: `specs/**`
+- [ ] Keep permanent deny: `specs/**`
 - [ ] Update git-guard: allow Claude commits on `ch-NN/*` branches
 - [ ] Make repo public, then enable protection on `main`
 - [ ] Remove `deny Bash(git commit:*)` (git-guard still blocks main)
