@@ -9,6 +9,8 @@ Educational code: not constant-time, not hardened. Never use it with real keys.
 import hashlib
 import hmac
 
+from pybtc import helper
+
 # secp256k1 field prime.
 P = 2**256 - 2**32 - 977
 
@@ -202,6 +204,9 @@ class S256Field(FieldElement):
         """Create an element of F_P; the prime argument is ignored."""
         super().__init__(num, prime=P)
 
+    def sqrt(self):
+        return self ** ((P + 1) // 4)
+
 
 class S256Point(Point):
     """Point on the secp256k1 curve y**2 == x**3 + 7 over F_P."""
@@ -228,6 +233,58 @@ class S256Point(Point):
             return False
         return total.x.num == sig.r
 
+    def sec(self, compressed=True):
+        if not compressed:
+            prefix = b"\x04"
+            value = self.x.num.to_bytes(32, byteorder="big") + self.y.num.to_bytes(
+                32, byteorder="big"
+            )
+        else:
+            if self.y.num % 2 == 0:
+                prefix = b"\x02"
+            else:
+                prefix = b"\x03"
+            value = self.x.num.to_bytes(32, byteorder="big")
+        return prefix + value
+
+    @classmethod
+    def parse(cls, sec_bin):
+        if sec_bin == b"":
+            raise ValueError("empty SEC: expected a prefix byte (2, 3 or 4)")
+        if sec_bin[0] == 4:
+            if len(sec_bin) != 65:
+                raise ValueError(
+                    f"SEC with prefix 0x04 must be 65 bytes, got {len(sec_bin)}"
+                )
+            x = S256Field(int.from_bytes(sec_bin[1:33], byteorder="big"))
+            y = S256Field(int.from_bytes(sec_bin[33:65], byteorder="big"))
+        elif sec_bin[0] == 2 or sec_bin[0] == 3:
+            if len(sec_bin) != 33:
+                raise ValueError(
+                    f"SEC with prefix {sec_bin[0]} must be 33 bytes, got {len(sec_bin)}"
+                )
+            x = S256Field(int.from_bytes(sec_bin[1:33], byteorder="big"))
+            beta = (x**3 + S256Field(7)).sqrt()
+            beta_even = beta.num % 2 == 0
+            even_prefix = sec_bin[0] == 2
+            if beta_even == even_prefix:
+                y = beta
+            else:
+                y = S256Field(P - beta.num)
+
+        else:
+            raise ValueError(
+                f"unknown SEC prefix {sec_bin[0]}, expected 0x02, 0x03 or 0x04"
+            )
+        return cls(x, y)
+
+    def hash160(self, compressed=True):
+        return helper.hash160(self.sec(compressed))
+
+    def address(self, compressed=True, testnet=False):
+        prefix = b"\x6f" if testnet else b"\x00"
+        return helper.encode_base58_checksum(prefix + self.hash160(compressed))
+
 
 # Generator point of secp256k1.
 G = S256Point(
@@ -243,6 +300,23 @@ class Signature:
         """Store the signature values r and s."""
         self.r = r
         self.s = s
+
+    def der(self):
+        r_bytes = self.r.to_bytes(32, byteorder="big").lstrip(b"\x00")
+        if r_bytes >= b"\x80":
+            r_bytes = b"\x00" + r_bytes
+        r_bytes = b"\x02" + len(r_bytes).to_bytes(1, byteorder="big") + r_bytes
+        s_bytes = self.s.to_bytes(32, byteorder="big").lstrip(b"\x00")
+        if s_bytes >= b"\x80":
+            s_bytes = b"\x00" + s_bytes
+        s_bytes = b"\x02" + len(s_bytes).to_bytes(1, byteorder="big") + s_bytes
+        result = (
+            b"\x30"
+            + len(r_bytes + s_bytes).to_bytes(1, byteorder="big")
+            + r_bytes
+            + s_bytes
+        )
+        return result
 
 
 class PrivateKey:
@@ -288,3 +362,10 @@ class PrivateKey:
             else:
                 K = hmac.new(K, V + b"\x00", hashlib.sha256).digest()
                 V = hmac.new(K, V, hashlib.sha256).digest()
+
+    def wif(self, compressed=True, testnet=False):
+        prefix = b"\xef" if testnet else b"\x80"
+        suffix = b"\x01" if compressed else b""
+        return helper.encode_base58_checksum(
+            prefix + self.secret.to_bytes(32, "big") + suffix
+        )
