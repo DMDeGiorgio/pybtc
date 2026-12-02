@@ -1,7 +1,7 @@
-"""Elliptic-curve cryptography primitives (Programming Bitcoin, chapters 1-3).
+"""Elliptic-curve cryptography primitives (Programming Bitcoin, chapters 1-4).
 
 Classes: FieldElement (chapter 1), Point (chapter 2), Elliptic Curve
-Cryptography (chapter 3).
+Cryptography (chapter 3), Serialization (chapter 4).
 
 Educational code: not constant-time, not hardened. Never use it with real keys.
 """
@@ -214,7 +214,7 @@ class S256Point(Point):
 
     def __init__(self, x, y, a=None, b=None):
         """Create a secp256k1 point; if x is an int, x and y are wrapped in
-        S256Field in S256Field, a and b are ignored."""
+        S256Field, a and b are ignored."""
         if isinstance(x, int):
             x = S256Field(x)
             y = S256Field(y)
@@ -261,13 +261,13 @@ class S256Point(Point):
                 )
             x = S256Field(int.from_bytes(sec_bin[1:33], byteorder="big"))
             y = S256Field(int.from_bytes(sec_bin[33:65], byteorder="big"))
-        elif sec_bin[0] == 2 or sec_bin[0] == 3:
+        elif sec_bin[0] in (2, 3):
             if len(sec_bin) != 33:
                 raise ValueError(
                     f"SEC with prefix {sec_bin[0]} must be 33 bytes, got {len(sec_bin)}"
                 )
             x = S256Field(int.from_bytes(sec_bin[1:33], byteorder="big"))
-            beta = (x**3 + S256Field(7)).sqrt()
+            beta = (x**3 + S256Field(B)).sqrt()
             beta_even = beta.num % 2 == 0
             even_prefix = sec_bin[0] == 2
             if beta_even == even_prefix:
@@ -298,6 +298,15 @@ G = S256Point(
 )
 
 
+def _der_integer(n):
+    """DER integer: 0x02 + length + minimal big-endian n (0x00 prefix if high bit set)."""
+    result = n.to_bytes(32, byteorder="big").lstrip(b"\x00")
+    if result[0] >= 0x80:
+        result = b"\x00" + result
+    result = b"\x02" + len(result).to_bytes(1, byteorder="big") + result
+    return result
+
+
 class Signature:
     """ECDSA signature: the pair (r, s)."""
 
@@ -308,14 +317,8 @@ class Signature:
 
     def der(self):
         """DER encoding: 0x30 + length + 0x02-tagged r and s, minimal big-endian."""
-        r_bytes = self.r.to_bytes(32, byteorder="big").lstrip(b"\x00")
-        if r_bytes >= b"\x80":
-            r_bytes = b"\x00" + r_bytes
-        r_bytes = b"\x02" + len(r_bytes).to_bytes(1, byteorder="big") + r_bytes
-        s_bytes = self.s.to_bytes(32, byteorder="big").lstrip(b"\x00")
-        if s_bytes >= b"\x80":
-            s_bytes = b"\x00" + s_bytes
-        s_bytes = b"\x02" + len(s_bytes).to_bytes(1, byteorder="big") + s_bytes
+        r_bytes = _der_integer(self.r)
+        s_bytes = _der_integer(self.s)
         result = (
             b"\x30"
             + len(r_bytes + s_bytes).to_bytes(1, byteorder="big")
