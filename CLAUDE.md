@@ -39,36 +39,22 @@ yours**.
   signatures must match the book's, so that his tests can run against our code.
   That is an interface constraint, not an implementation one.
 
-## `src/pybtc/vendor/` — vendored, outside the learning perimeter
-Code we did not write and are not trying to learn. Currently one item:
-`vendor/ripemd160.py`.
-
-Why it exists: OpenSSL 3 dropped RIPEMD-160, so `hashlib.new('ripemd160')` raises
-`ValueError: unsupported hash type ripemd160`. `hash160` (chapter 4) needs it. The
-book assumes `hashlib` provides it; that assumption no longer holds.
-
-Rules:
-- I vendor the file myself, with its original licence header and a comment saying
-  where it came from. You never write it and never modify it.
-- It is exempt from "no code from other Bitcoin libraries": that rule protects the
-  learning, and this is explicitly outside the learning.
-- Everything that uses it is still mine: `hash160` lives in `helper.py` and I write
-  it, per the chapter 1–4 roles.
-- `vendor/` is a closed list. Nothing else goes in without me saying so. If you
-  think something belongs there, stop and ask.
-- Tests for vendored code check the official RIPEMD-160 test vectors only. They
-  belong in `tests/test_vendor_ripemd160.py`, separate from chapter tests.
+## RIPEMD-160
+`hash160` (chapter 4) uses `hashlib.new('ripemd160')`: RIPEMD160 is in OpenSSL's
+default provider since 3.0.7. No vendored code. If it is ever missing, stop and
+tell me; do not add an implementation.
 
 ## Layout and commands
 - `src/pybtc/` — production code, one module per book module (`ecc.py`, `helper.py`, `tx.py`, …)
-- `src/pybtc/vendor/` — vendored third-party code, outside the learning perimeter (see above)
 - `tests/` — tests
 - `tests/test_chNN_<module>.py` — one test file per chapter and module
-  (e.g. `test_ch01_ecc.py`). Vendored-code tests stay separate (`test_vendor_*.py`).
+  (e.g. `test_ch01_ecc.py`).
+- `tests/chNN_support.py` — shared test code for a chapter (domains, test-local
+  oracles). No `test_` prefix, so pytest does not collect it. No library code
+  in it, and no expected values that are not in the spec.
 - `specs/ch-NN.md` — chapter specs
-- `notes/ch-NN.md` — open questions and things I didn't understand
+- `notes/ch-NN.md` — reading notes, spec checklist, open questions
 - `notebooks/` — **mine, outside your perimeter** (see below)
-- `PROGRESS.md` — current chapter and status
 - Run tests: **`uv run pytest -q`**. Always through `uv run` — never bare `pytest`,
   never `python -m pytest`, never activate the venv by hand. `uv run` syncs the
   environment before executing, so a stale or wrong interpreter is not a possible
@@ -105,6 +91,13 @@ deliverable, not part of the library.
 - I write the spec and the acceptance tests; you implement; I review.
 - Never modify, delete, skip, or weaken my tests. If you think a test is wrong, stop and explain why.
 
+## Spec workflow (from chapter 4)
+1. I read the chapter (timebox 3 h) and write reading notes in `notes/ch-NN.md`.
+2. I write a 5-8 line checklist of what the spec must cover in `notes/ch-NN.md` BEFORE seeing any draft.
+3. You draft `specs/ch-NN.md` from the chapter and the reading notes: functions, signatures, edge cases, test vectors from the book.
+4. I review the draft against my checklist; you apply the requested changes. Target: specs + review ≤ 2 h.
+5. Coding, tests and PR follow the existing workflow.
+
 ## Definition of done (per chapter)
 Spec written, all tests green, my review passed, PR merged, open questions logged in `notes/ch-NN.md`.
 
@@ -134,3 +127,10 @@ The `deny` rule on `src/pybtc/**` in `.claude/settings.json` enforces the chapte
 1–4 role. It is lifted when chapter 4 is done, not before. Until then, if a task
 seems to require you to write production code, that is a signal the task is
 misframed — stop and say so.
+
+Checklist for the switch. I do it, after the chapter 4 PR is merged:
+- [ ] Remove `deny Edit(./src/pybtc/**)`; add `deny Edit(./tests/**)`
+- [ ] Keep permanent deny: `specs/**`
+- [ ] Update git-guard: allow Claude commits on `ch-NN/*` branches
+- [ ] Make repo public, then enable protection on `main`
+- [ ] Remove `deny Bash(git commit:*)` (git-guard still blocks main)

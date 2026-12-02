@@ -1,13 +1,15 @@
-"""Elliptic-curve cryptography primitives (Programming Bitcoin, chapters 1-3).
+"""Elliptic-curve cryptography primitives (Programming Bitcoin, chapters 1-4).
 
 Classes: FieldElement (chapter 1), Point (chapter 2), Elliptic Curve
-Cryptography (chapter 3).
+Cryptography (chapter 3), Serialization (chapter 4).
 
 Educational code: not constant-time, not hardened. Never use it with real keys.
 """
 
 import hashlib
 import hmac
+
+from pybtc import helper
 
 # secp256k1 field prime.
 P = 2**256 - 2**32 - 977
@@ -202,13 +204,17 @@ class S256Field(FieldElement):
         """Create an element of F_P; the prime argument is ignored."""
         super().__init__(num, prime=P)
 
+    def sqrt(self):
+        """Square root in the field via self**((P+1)//4); not checked, wrong on non-squares."""
+        return self ** ((P + 1) // 4)
+
 
 class S256Point(Point):
     """Point on the secp256k1 curve y**2 == x**3 + 7 over F_P."""
 
     def __init__(self, x, y, a=None, b=None):
         """Create a secp256k1 point; if x is an int, x and y are wrapped in
-        S256Field in S256Field, a and b are ignored."""
+        S256Field, a and b are ignored."""
         if isinstance(x, int):
             x = S256Field(x)
             y = S256Field(y)
@@ -228,12 +234,77 @@ class S256Point(Point):
             return False
         return total.x.num == sig.r
 
+    def sec(self, compressed=True):
+        """SEC encoding: 02/03 + x if compressed (prefix by y parity), else 04 + x + y."""
+        if not compressed:
+            prefix = b"\x04"
+            value = self.x.num.to_bytes(32, byteorder="big") + self.y.num.to_bytes(
+                32, byteorder="big"
+            )
+        else:
+            if self.y.num % 2 == 0:
+                prefix = b"\x02"
+            else:
+                prefix = b"\x03"
+            value = self.x.num.to_bytes(32, byteorder="big")
+        return prefix + value
+
+    @classmethod
+    def parse(cls, sec_bin):
+        """Parse SEC bytes into an S256Point; ValueError if malformed or not on the curve."""
+        if sec_bin == b"":
+            raise ValueError("empty SEC: expected a prefix byte (2, 3 or 4)")
+        if sec_bin[0] == 4:
+            if len(sec_bin) != 65:
+                raise ValueError(
+                    f"SEC with prefix 0x04 must be 65 bytes, got {len(sec_bin)}"
+                )
+            x = S256Field(int.from_bytes(sec_bin[1:33], byteorder="big"))
+            y = S256Field(int.from_bytes(sec_bin[33:65], byteorder="big"))
+        elif sec_bin[0] in (2, 3):
+            if len(sec_bin) != 33:
+                raise ValueError(
+                    f"SEC with prefix {sec_bin[0]} must be 33 bytes, got {len(sec_bin)}"
+                )
+            x = S256Field(int.from_bytes(sec_bin[1:33], byteorder="big"))
+            beta = (x**3 + S256Field(B)).sqrt()
+            beta_even = beta.num % 2 == 0
+            even_prefix = sec_bin[0] == 2
+            if beta_even == even_prefix:
+                y = beta
+            else:
+                y = S256Field(P - beta.num)
+
+        else:
+            raise ValueError(
+                f"unknown SEC prefix {sec_bin[0]}, expected 0x02, 0x03 or 0x04"
+            )
+        return cls(x, y)
+
+    def hash160(self, compressed=True):
+        """hash160 of this point's SEC encoding, compressed or not."""
+        return helper.hash160(self.sec(compressed))
+
+    def address(self, compressed=True, testnet=False):
+        """P2PKH address: Base58Check of prefix (0x00 mainnet, 0x6f testnet) + hash160."""
+        prefix = b"\x6f" if testnet else b"\x00"
+        return helper.encode_base58_checksum(prefix + self.hash160(compressed))
+
 
 # Generator point of secp256k1.
 G = S256Point(
     0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798,
     0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8,
 )
+
+
+def _der_integer(n):
+    """DER integer: 0x02 + length + minimal big-endian n (0x00 prefix if high bit set)."""
+    result = n.to_bytes(32, byteorder="big").lstrip(b"\x00")
+    if result[0] >= 0x80:
+        result = b"\x00" + result
+    result = b"\x02" + len(result).to_bytes(1, byteorder="big") + result
+    return result
 
 
 class Signature:
@@ -243,6 +314,18 @@ class Signature:
         """Store the signature values r and s."""
         self.r = r
         self.s = s
+
+    def der(self):
+        """DER encoding: 0x30 + length + 0x02-tagged r and s, minimal big-endian."""
+        r_bytes = _der_integer(self.r)
+        s_bytes = _der_integer(self.s)
+        result = (
+            b"\x30"
+            + len(r_bytes + s_bytes).to_bytes(1, byteorder="big")
+            + r_bytes
+            + s_bytes
+        )
+        return result
 
 
 class PrivateKey:
@@ -288,3 +371,11 @@ class PrivateKey:
             else:
                 K = hmac.new(K, V + b"\x00", hashlib.sha256).digest()
                 V = hmac.new(K, V, hashlib.sha256).digest()
+
+    def wif(self, compressed=True, testnet=False):
+        """WIF: Base58Check of prefix (0x80/0xef) + 32-byte secret + 0x01 if compressed."""
+        prefix = b"\xef" if testnet else b"\x80"
+        suffix = b"\x01" if compressed else b""
+        return helper.encode_base58_checksum(
+            prefix + self.secret.to_bytes(32, "big") + suffix
+        )
