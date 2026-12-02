@@ -205,6 +205,7 @@ class S256Field(FieldElement):
         super().__init__(num, prime=P)
 
     def sqrt(self):
+        """Square root in the field via self**((P+1)//4); not checked, wrong on non-squares."""
         return self ** ((P + 1) // 4)
 
 
@@ -234,6 +235,7 @@ class S256Point(Point):
         return total.x.num == sig.r
 
     def sec(self, compressed=True):
+        """SEC encoding: 02/03 + x if compressed (prefix by y parity), else 04 + x + y."""
         if not compressed:
             prefix = b"\x04"
             value = self.x.num.to_bytes(32, byteorder="big") + self.y.num.to_bytes(
@@ -249,6 +251,7 @@ class S256Point(Point):
 
     @classmethod
     def parse(cls, sec_bin):
+        """Parse SEC bytes into an S256Point; ValueError if malformed or not on the curve."""
         if sec_bin == b"":
             raise ValueError("empty SEC: expected a prefix byte (2, 3 or 4)")
         if sec_bin[0] == 4:
@@ -279,9 +282,11 @@ class S256Point(Point):
         return cls(x, y)
 
     def hash160(self, compressed=True):
+        """hash160 of this point's SEC encoding, compressed or not."""
         return helper.hash160(self.sec(compressed))
 
     def address(self, compressed=True, testnet=False):
+        """P2PKH address: Base58Check of prefix (0x00 mainnet, 0x6f testnet) + hash160."""
         prefix = b"\x6f" if testnet else b"\x00"
         return helper.encode_base58_checksum(prefix + self.hash160(compressed))
 
@@ -302,6 +307,7 @@ class Signature:
         self.s = s
 
     def der(self):
+        """DER encoding: 0x30 + length + 0x02-tagged r and s, minimal big-endian."""
         r_bytes = self.r.to_bytes(32, byteorder="big").lstrip(b"\x00")
         if r_bytes >= b"\x80":
             r_bytes = b"\x00" + r_bytes
@@ -364,6 +370,7 @@ class PrivateKey:
                 V = hmac.new(K, V, hashlib.sha256).digest()
 
     def wif(self, compressed=True, testnet=False):
+        """WIF: Base58Check of prefix (0x80/0xef) + 32-byte secret + 0x01 if compressed."""
         prefix = b"\xef" if testnet else b"\x80"
         suffix = b"\x01" if compressed else b""
         return helper.encode_base58_checksum(
