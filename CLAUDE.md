@@ -122,15 +122,11 @@ Scope · public classes and signatures · invariants · test vectors from the bo
 - Small commits, imperative messages (e.g. "Add FieldElement.__pow__ with negative exponents").
 - Every PR description states: spec items covered, test results, and any deviation from the spec with the reason.
 
-### Phase switch
-The `deny` rule on `src/pybtc/**` in `.claude/settings.json` enforces the chapters
-1–4 role. It is lifted when chapter 4 is done, not before. Until then, if a task
-seems to require you to write production code, that is a signal the task is
-misframed — stop and say so.
+### Phase switch (done after chapter 4)
+From chapter 5, `.claude/settings.json` denies edits to `tests/**` and `specs/**`,
+and the git-guard hook lets you commit only on `ch-NN/<topic>` branches. You never
+push, merge, rebase, amend or reset --hard: I do those.
 
-Checklist for the switch. I do it, after the chapter 4 PR is merged:
-- [ ] Remove `deny Edit(./src/pybtc/**)`; add `deny Edit(./tests/**)`
-- [ ] Keep permanent deny: `specs/**`
-- [ ] Update git-guard: allow Claude commits on `ch-NN/*` branches
-- [ ] Make repo public, then enable protection on `main`
-- [ ] Remove `deny Bash(git commit:*)` (git-guard still blocks main)
+- [ ] Later (before the July 2027 milestone): make the repo public, then enable
+  branch protection on `main`.
+  
