@@ -1,11 +1,10 @@
 {
   "permissions": {
     "deny": [
-      "Edit(./src/pybtc/**)",
-      "Read(./.env)",
-      "Read(./.env.*)",
+      "Edit(./tests/**)",
       "Edit(./specs/**)",
-      "Bash(git commit:*)"
+      "Read(./.env)",
+      "Read(./.env.*)"
     ]
   },
   "hooks": {
