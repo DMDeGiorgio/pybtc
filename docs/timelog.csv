@@ -1,0 +1,52 @@
+date,chapter,phase,hours,note
+2026-09-29,1,reading,2.00,
+2026-09-30,1,reading,2.00,
+2026-10-01,1,reading,2.00,
+2026-10-03,1,reading,1.50,
+2026-10-06,1,specs,1.50,
+2026-10-07,1,spec-review,1.50,
+2026-10-08,1,test,2.50,
+2026-10-09,1,test,0.50,
+2026-10-10,1,test-review,1.00,
+2026-10-10,1,coding,0.50,
+2026-10-11,1,coding,0.50,
+2026-10-12,1,coding,0.50,
+2026-10-14,1,code-review,1.00,
+2026-10-14,1,cross-check,0.50,
+2026-10-20,2,reading+specs,5.00,
+2026-10-20,2,spec-review,2.00,
+2026-10-21,2,test,1.00,
+2026-10-21,2,coding,1.50,
+2026-10-21,2,method,0.50,
+2026-10-21,2,code-review,0.50,
+2026-10-22,3,reading,0.62,block A
+2026-10-22,3,reading,0.99,block B
+2026-10-22,3,reading,0.15,block C
+2026-10-22,3,reading,2.59,block D
+2026-10-22,3,specs,1.00,
+2026-10-23,3,specs,3.16,
+2026-10-24,3,specs,1.73,
+2026-10-27,3,spec-review,1.00,
+2026-10-27,3,test,0.30,
+2026-10-28,3,coding,1.50,
+2026-10-30,3,coding,1.91,
+2026-10-30,3,code-review,0.16,
+2026-10-31,3,code-review,0.30,
+2026-10-31,3,pr,0.41,
+2026-11-15,4,method,0.30,timelog migration + PROGRESS.md removal
+2026-11-16,4,reading,1.00,
+2026-11-17,4,reading,1.50,
+2026-11-17,4,method,0.08,
+2026-11-18,4,reading,1.00,
+2026-11-19,4,checklist,0.25,
+2026-11-19,4,spec-review,0.58,
+2026-11-27,4,test,1.50,experiment: little endian tests by Dorian (timebox 1 h)
+2026-11-27,4,test-review,0.12,experiment: fixes after review
+2026-11-27,4,spec-review,0.75,"Claude Code test-plan review, 11 spec fixes"
+2026-11-28,4,test,0.50,Claude Code tests: plan review + writing
+2026-11-28,4,method,0.16,"env fix: pyenv lost OpenSSL after brew upgrade, switch to uv-managed Python"
+2026-12-01,4,coding,2.30,
+2026-12-02,4,code-review,1.00,
+2026-12-02,4,coding,0.16,
+2026-12-02,4,pr,0.08,
+2026-12-03,4,method,0.63,README + phase switch + history checks

@@ -1,5 +1,8 @@
 # CLAUDE.md — Programming Bitcoin library
 
+> **Project closed at chapter 4 (2026-12-03).** The sections on chapters 5-13
+> describe the planned setup, which is configured but was never used.
+
 ## Mission
 Implement the library from *Programming Bitcoin* (Jimmy Song), chapter by chapter.
 Primary goal: that I understand the protocol — not a production-ready library.
@@ -126,7 +129,4 @@ Scope · public classes and signatures · invariants · test vectors from the bo
 From chapter 5, `.claude/settings.json` denies edits to `tests/**` and `specs/**`,
 and the git-guard hook lets you commit only on `ch-NN/<topic>` branches. You never
 push, merge, rebase, amend or reset --hard: I do those.
-
-- [ ] Later (before the July 2027 milestone): make the repo public, then enable
-  branch protection on `main`.
   
