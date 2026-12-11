@@ -15,13 +15,14 @@ notebooks/
 
 # Test
 .pytest_cache/
+.ruff_cache/
 
-# Segreti
+# Secrets
 .env
 .env.*
 
 # macOS
 .DS_Store
 
-# Claude Code: impostazioni personali, non condivise
+# Claude Code: personal settings, not shared
 .claude/settings.local.json
